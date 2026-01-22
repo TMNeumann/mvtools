@@ -1,0 +1,140 @@
+<%- include('./partials/head.ejs') %>
+<section>
+    <div class="container home">
+        <div> 
+                <h3>Fechar documentos</h3>
+            <div>
+                <p class="title">Por atendimento</p>
+                <div class="form">
+                    <label for="fechaDocAtendimento">Numero do Atendimento:</label>
+                    <input type="text" id="fechaDocAtendimento" name="fechaDocAtendimento" >
+                    <button id="fechaDocAtendimentoBtn">Fechar</button>
+                </div>
+            </div>
+
+            
+            <div>
+                <p class="title">Por Codigo do Paciente</p>
+                <div class="form">
+                    <label for="fechaDocPaciente">Código do paciente:</label>
+                    <input type="text" id="fechaDocPaciente" name="fechaDocPaciente" >
+                    <button id="fechaDocPacienteBtn">Fechar</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div>
+            <h3>Fechar Prescrições</h3>
+            <div>
+                <p class="title">Por atendimento</p>
+                <div class="form">
+                    <label for="fechaPrescAtendimento">Numero do Atendimento:</label>
+                    <input type="text" id="fechaPrescAtendimento" name="fechaPrescAtendimento" >
+                    <button id="fechaPrescAtendimentoBtn">Fechar</button>
+                </div>
+            </div>
+            
+            <div>
+                <p class="title">Por paciente</p>
+                <div class="form">
+                    <label for="fechaPrescPaciente">código do paciente:</label>
+                    <input type="text" id="fechaPrescPaciente" name="fechaPrescPaciente" >
+                    <button id="fechaPrescPacienteBtn">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="messagesField hidden">
+    </div>
+<script>
+    const messagesField = document.querySelector('.messagesField')
+    const fechaDocAtendimentoBtn = document.getElementById('fechaDocAtendimentoBtn')
+    const fechaDocPacienteBtn = document.getElementById('fechaDocPacienteBtn')
+    const fechaPrescAtendimentoBtn = document.getElementById('fechaPrescAtendimentoBtn')
+    const fechaPrescPacienteBtn = document.getElementById('fechaPrescPacienteBtn')
+
+    fechaDocAtendimentoBtn.addEventListener('click', (event) => {
+        event.preventDefault()
+        fechaAtDoc()
+    })
+    fechaDocPacienteBtn.addEventListener('click', (event) => {
+        event.preventDefault()
+        fechaPacDoc()
+    })
+    
+    fechaPrescAtendimentoBtn.addEventListener('click', (event) => {
+        event.preventDefault()
+        fechaPrescAt()
+    })
+    
+    fechaPrescPacienteBtn.addEventListener('click', (event) => {
+        event.preventDefault()
+        fechaPrescPac()
+    })
+
+    async function fechaAtDoc() {
+        const fechaDocAtendimento = document.getElementById('fechaDocAtendimento').value
+        if (!fechaDocAtendimento) { return }
+        const options = {
+            method : 'POST',
+            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body : JSON.stringify({ fechaDocAtendimento })
+        }
+        const fet = await fetch('/documento/fechar-por-atendimento/', options)
+        const ret = await fet.json()
+        showMessage(ret.message)
+    }
+
+    async function fechaPacDoc() {
+        const fechaDocPaciente = document.getElementById('fechaDocPaciente').value
+        if (!fechaDocPaciente) { return }
+        const options = {
+            method : 'POST',
+            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body : JSON.stringify({ fechaDocPaciente })
+        }
+        const fet = await fetch('/documento/fechar-por-paciente/', options)
+        const ret = await fet.json()
+        showMessage(ret.message)
+    }
+
+    async function fechaPrescAt() {
+        const fechaPrescAtendimento = document.getElementById('fechaPrescAtendimento').value
+        if (!fechaPrescAtendimento) { return }
+        const options = {
+            method : 'POST',
+            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body : JSON.stringify({fechaPrescAtendimento})
+        }
+        const fet = await fetch('/prescricao/fechar-por-atendimento/', options)
+        const ret = await fet.json()
+        showMessage(ret.message)
+    }
+
+    async function fechaPrescPac() {
+        const fechaPrescPaciente = document.getElementById('fechaPrescPaciente').value
+        if (!fechaPrescPaciente) { return }
+        const options = {
+            method : 'POST',
+            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body : JSON.stringify({fechaPrescPaciente})
+        }
+        const fet = await fetch('/prescricao/fechar-por-paciente/', options)
+        const ret = await fet.json()
+        showMessage(ret.message)
+    }
+
+    
+    function showMessage (message) {
+        messagesField.textContent = message
+        messagesField.classList.remove('hidden')
+        setTimeout(() => {
+            messagesField.classList.add('hidden')
+            messagesField.textContent = ''
+        }, 1500);
+    }
+</script>
+</section>
+<%- include('./partials/footer.ejs') %>

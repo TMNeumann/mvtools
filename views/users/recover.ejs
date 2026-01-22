@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset='utf-8'>
+        <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+        <title><%= title %></title>
+        <meta name='viewport' content='width=device-width, initial-scale=1'>
+        <link rel="shortcut icon" type="img/png" href="../assets/img/icon.png" />
+        <link rel="stylesheet" type="text/css" href="/assets/css/style.css">
+    </head>
+<body>
+    <header>
+    </header>
+<section>
+    <h2>Recuperar a senha</h2>
+    <form action="/usuarios/recover" method="POST">
+        <p class="text">Entre eu email e nos vamos enviar um link para recuperação de senha</p>
+        <div>
+            <label for="name">email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="links">
+            <div onclick="submitForm()" class="btn" >Enviar</div>
+        </div>
+    </form>
+    <div class="links">
+        <a href="/" class="btn">Voltar</a>
+    </div>
+</section>
+
+<div class="messagesField hidden">
+</div>
+
+<script>
+    const messagesField = document.querySelector('.messagesField')
+    async function submitForm() {
+        const email = document.getElementById('email').value
+        const inputOptions = {
+            method : 'POST',
+            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body : JSON.stringify({ email })
+        }
+        if (email) {
+            const submitForm = await fetch('/users/recoverpassword/', inputOptions)
+            const returnForm = await submitForm.json()
+            showMessage(returnForm.msg)
+            if (returnForm.status === 1){
+                setTimeout(() => {
+                    location.href = '/users/'
+                }, 1500);
+            }
+            
+        }
+    }
+    function showMessage (message) {
+        messagesField.innerText = message
+        messagesField.classList.remove('hidden')
+        setTimeout(() => {
+            messagesField.classList.add('hidden')
+            messagesField.innerText = ''
+        }, 1500);
+    }
+</script>
+<%- include('../partials/footer.ejs') %>

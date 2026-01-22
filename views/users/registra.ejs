@@ -1,0 +1,38 @@
+<%- include('./partials/head.ejs') %>
+<section>
+    <h2>register</h2>
+    <form action="/registra" method="POST">
+        <div>
+            <h3 class='error'>
+                <% if (messages.error) { %>
+                    <%= messages.error %>
+                <% } %>
+                <% if (registerMessage) { %>
+                Email já cadastrado
+                <% } %>
+            </h3>
+        </div>
+        <div>
+            <label for="username">Nome</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div>
+            <label for="name">email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+            <label for="name">Senha</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div>
+            <label for="type">Tipo de usuário</label>
+            <select id="type" name="type">
+                <option value="0">admin</option>
+                <option value="1">supervisor</option>
+                <option value="2">usuário</option>
+            </select>
+        </div>
+        <button type="submit">Registrar</button>
+    </form>
+</section>
+<%- include('./partials/footer.ejs') %>

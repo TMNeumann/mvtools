@@ -1,0 +1,93 @@
+<%- include('../partials/head.ejs') %>
+<section>
+    <h2>Editar usuário</h2>
+    <% if ( messages.error ) { %>
+    <h3 class='error'>
+        <%= messages.error %>
+    </h3>
+    <% } %>
+    <form class="bigForm" action="/usuarios/editUser" method="POST">
+        <input type="text" id="id" name="id" value="<%= id %>"class="hidden">
+        <div class="mainBlock">
+            <div class="inputBox">
+                <label for="name">Nome</label>
+                <input type="text" id="name" name="name" value="<%= name %>" autocomplete="name">
+            </div>
+            <div class="inputBox">
+                <label for="lastname">Sobrenome</label>
+                <input type="text" id="lastname" name="lastname" value="<%= lastname %>" autocomplete="lastName">
+            </div>
+            <div class="inputBox">
+                <label for="name">Email</label>
+                <input type="email" id="email" name="email" value="<%= email %>" autocomplete="email">
+            </div>
+            <% if (userAccess < 2) { %>
+            <div  class="inputBox">
+                <label for="access">Tipo de usuário</label>
+                <select id="access" name="access" value="<%= access %>">
+                    <% if (userAccess === 0) { %>
+                        <option value="0" <% if (access == 0){ %> selected <% } %>>admin</option>
+                    <% } %>
+                    <option value="1" <% if (access == 1){ %> selected <% } %>>supervisor</option>
+                    <option value="2" <% if (access == 2){ %> selected <% } %>>usuário</option>
+                </select>
+            </div>
+            <% } %>
+        </div>
+    </form>
+    <div class="links">
+        <div onclick="submitForm()" class="btn" >Salvar</div>
+        <a href="/usuarios" class="btn">voltar</a>
+    </div>
+    <div class="messagesField hidden">
+ 
+    </div>
+</section>
+<script>
+    const messagesField = document.querySelector('.messagesField')
+
+    async function submitForm() {
+        const id = document.getElementById('id').value
+        const name = document.getElementById('name').value
+        const lastname = document.getElementById('lastname').value
+        const email = document.getElementById('email').value
+        const access = document.getElementById('access').value
+        const inputValues = { id, name, lastname, email, access}
+        const inputOptions = {
+            method : 'POST',
+            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body : JSON.stringify(inputValues)
+        }
+        if (name && access && origin && estacao) {
+            const fet = await fetch('/usuarios/editUser/', inputOptions)
+            const ret = await fet.json()
+            showMessage(ret.msg)
+            if (ret.status === 1){
+                setTimeout(() => {
+                    location.href = '/usuarios/'
+                }, 1500);
+            }
+        }
+        else {
+            const requiredInputs = document.querySelectorAll('[required]')
+            requiredInputs.forEach(el => {
+                if (!el.value) {
+                    el.classList.add('red')
+                    el.addEventListener('pointerdown', () => {
+                        el.classList.remove('red')
+                    }, false)
+                }
+            })
+            showMessage('Favor completar campos')
+        }
+    }
+    function showMessage (message) {
+        messagesField.innerText = message
+        messagesField.classList.remove('hidden')
+        setTimeout(() => {
+            messagesField.classList.add('hidden')
+            messagesField.innerText = ''
+        }, 1500);
+    }
+</script>
+<%- include('../partials/footer.ejs') %>

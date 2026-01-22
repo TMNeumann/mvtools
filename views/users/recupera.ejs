@@ -1,0 +1,23 @@
+<%- include('./partials/head.ejs') %>
+<section>
+    <h2>Recuperar a senha</h2>
+    <p class="text">Entre eu email e nos vamos enviar um link para recuperação de senha</p>
+    <form action="/recupera" method="POST">
+        <% if (messages.error) { %>
+        <div>
+            <h3 class='error'>
+                    <%= messages.error %>
+            </h3>
+        </div>
+        <% } %>
+        <div>
+            <label for="name">email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <button type="submit">Enviar</button>
+    </form>
+    <div class="links">
+        <a href="/" class="btn">Voltar</a>
+    </div>
+</section>
+<%- include('./partials/footer.ejs') %>

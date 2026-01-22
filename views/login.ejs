@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset='utf-8'>
+        <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+        <title><%= title %></title>
+        <meta name='viewport' content='width=device-width, initial-scale=1'>
+        <link rel="shortcut icon" type="img/png" href="../assets/img/icon.png" />
+        <link rel="stylesheet" type="text/css" href="/assets/css/style.css">
+    </head>
+<body>
+    <header>
+    </header>
+<section>
+    <h2>login</h2>
+
+    <form action="/login" method="POST">
+        <% if (messages.error) { %>
+        <div>
+            <h3 class='error'>
+                    <%= messages.error %>
+            </h3>
+        </div>
+        <% } %>
+        <div>
+            <label for="username">Usuário</label>
+            <input type="username" id="text" name="username" required autofocus>
+        </div>
+        <div>
+            <label for="name">Senha</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div class="links">
+            <button type="submit">login</button>
+        </div>
+    </form>
+    <div class="links">
+        <a href="/usuarios/recupera" class="btn">Esqueceu a senha?</a>
+    </div>
+</section>
+<%- include('./partials/footer.ejs') %>

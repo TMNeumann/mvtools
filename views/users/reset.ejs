@@ -1,0 +1,27 @@
+<%- include('./partials/head.ejs') %>
+<section>
+    <h2>Reset password</h2>
+    <form action="/reset" method="POST">
+        <div>
+            <h3 class='error'>
+                <% if (msg) { %>
+                    <%= msg %>
+                <% } %>
+            </h3>
+        </div>
+        <div>
+            <label for="password">Nova Senha</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div>
+            <label for="confirmPassword">Confirmar senha</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required>
+        </div>
+        <input type="resetID" id="resetID" name="resetID" value="<%= resetID %>" style="display: none;">
+        <button type="submit">Salvar</button>
+    </form>    
+    <div class="links">
+        <a href="/" class="btn">Voltar</a>
+    </div>
+</section>
+<%- include('./partials/footer.ejs') %>

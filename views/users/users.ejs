@@ -1,0 +1,174 @@
+<%- include('../partials/head.ejs') %>
+<section>
+    <h2><%= title %></h2>
+    <% if (title == 'Usuários') { %>
+    <div class="search">
+        <input type="text" id="searchInput">
+        <span class="mGlas" onclick="searchIten()"></span>
+    </div>
+    <div class="links">        
+    <% if (title == 'Usuários' && userAccess <= 1) { %>
+        <a href="/usuarios/novo" class="btn">Cadastrar novo usuário</a>
+    <% } %>
+    <% if (title === 'perfil') { %>
+        <a href="/usuarios/alterasenha/<%= id %>">Alterar senha</a>
+    <% } %>
+    </div>
+    <% } %>
+    <ul class="cards">        
+        <% for (i = 0; i < usersList.length; i++) { %>
+        <li class="userCard grid" data-userid="<%= usersList[i].id %>">
+            <div class="center">
+                <p>Nome: <span class="userName"><%= usersList[i].name %></span></p>
+                <p>Sobrenome: <span class="userLastName"><%= usersList[i].lastname %></span></p>
+                <p>Usuário: <span><%= usersList[i].userName %></span></p>
+                <p>Email: <span><%= usersList[i].email %></span></p>
+                <p>Origem: <span><%= usersList[i].userOrigin %></span></p>
+                <p>Estação: <span><%= usersList[i].estacao %></span></p>
+                <p>acesso: <span><%= usersList[i].access %></span></p>
+            </div>
+            <div class="bottom">
+                <a href="/usuarios/editar/<%= usersList[i].id %>" class="btn">Editar</a>
+                <% if(usersList[i].active == 1 && title == 'Usuários') {  %>
+                <a href class="btn" <%- `onclick="activeChange(event, ${usersList[i].id})"` %>>Desativar</a>
+                <% } else if(usersList[i].active == 0 && title == 'Usuários') { %>
+                <a href class="ativoCheck btn" <%- `onclick="activeChange(event, ${usersList[i].id})"`%>>Ativar</a>
+                <% } %>
+                <% if (userAccess === 0) { %>
+                <button <%- `onclick="openModal( 'deleteUserModal',${ usersList[i].id })"` %> class="btn">Deletar</button>
+                <% } %>
+                <a class="btn" href="/usuarios/alterasenha/<%= usersList[i].id %>">Alterar senha</a>
+            </div>            
+        </li>
+        <% } %>
+    </ul>
+    <div id="deleteUserModal" class="modal hidden">
+        <div class="container centeredText">
+            <h3>Confirma a exclusão do usuário?</h3>
+            <p class="hidden" id="deleteUserId"></p>
+            <h3><span id="deleteUserName"></span> <span id="deleteUserLastName"></span></h3>
+            <div class="links">
+                <button class="btn" onclick="deleteUser()">Excluir</button>
+                <button class="btn" onclick="closeModal('deleteUserModal')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="links">
+        <a href="/" class="btn">Voltar</a>
+    </div>
+    
+    <div class="messagesField hidden">
+    </div>
+    <script> 
+        const messagesField = document.querySelector('.messagesField')        
+ 
+        async function activeChange(event, id) {
+            event.preventDefault()
+            showLoadingPage()
+            data = { id }
+            const activeOptions = {
+                method : 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body : JSON.stringify(data)
+            }
+            const fet = await fetch('/usuarios/activechange', activeOptions);
+            const ret = await fet.json() 
+            if(ret.status === 1){
+                event.target.innerText = 'Desativar'
+            }
+            else {
+                event.target.innerText = 'Ativar'
+            }
+            location.reload()
+        }
+
+        const searchInput = document.getElementById('searchInput')
+        if (searchInput) {
+            searchInput.addEventListener('input', searchIten, false) 
+        }
+
+        async function searchIten () {
+            const boxes = document.querySelectorAll('.userCard')
+            boxes.forEach(element => {
+                elementName = element.querySelector('.userName').innerText.toLowerCase()
+                searchValue = searchInput.value.toLowerCase()
+                if (elementName.includes(searchValue)){
+                    showElement(element)                    
+                }
+                else {
+                    hideElement(element)
+                }
+            })
+        }
+        function openModal(modal, id) {
+            document.getElementById(modal).classList.remove('hidden')
+            document.getElementById('deleteUserId').innerText = id
+            const userLi = document.querySelector(`[data-userid="${id}"]`)
+            const userName = userLi.querySelector('.userName')
+            const userLastName = userLi.querySelector('.userLastName')
+            const deleteUserName = document.getElementById('deleteUserName')
+            const deleteUserLastName = document.getElementById('deleteUserLastName')
+            deleteUserName.innerText = userName.innerText
+            deleteUserLastName.innerText = userLastName.innerText
+        }
+        function closeModal (arg) {
+            const modal = document.getElementById(`${arg}`)
+            modal.classList.add('hidden')
+            modal.classList.remove('active')
+        }
+        async function deleteUser() {
+            const deleteUserId = document.getElementById('deleteUserId').innerText
+            const options = {
+                method : 'POST',
+                headers : {
+                    'Content-Type' : 'application/json'
+                },
+                body: JSON.stringify({ id : deleteUserId })
+            }
+            const fet = await fetch('/usuarios/delete', options)
+            const ret = await fet.json()
+            if (ret) {
+                closeModal('deleteUserModal')
+                showMessage(ret.msg)
+                if (ret.status === 1) {
+                    setTimeout(() => {
+                        location.reload()
+                    }, 1500);
+                }
+            }
+        }
+        function showMessage (message) {
+            messagesField.innerText = message
+            messagesField.classList.remove('hidden')
+            setTimeout(() => {
+                messagesField.classList.add('hidden')
+                messagesField.innerText = ''
+                messages.innerText = ''
+            }, 1500);
+        }
+        function showElement(element) {
+            element.style.opacity = 1
+            setTimeout( () => { element.classList.remove('hidden') },200)
+        }
+        function hideElement(element){
+            element.style.opacity = 0
+            setTimeout( () => { element.classList.add('hidden') },200)
+        }
+        function showLoadingPage(){
+            setTimeout(() => {
+                loadingDiv = document.querySelector('.loading')
+                loadingDiv.classList.remove('hidden')
+            }, 250);            
+        }
+        function hideLoadingPage(){
+            setTimeout(() => {
+                loadingDiv = document.querySelector('.loading')
+                loadingDiv.classList.add('hidden')
+            }, 250);            
+        }
+    </script>
+</section>
+<%- include('../partials/footer.ejs') %>
